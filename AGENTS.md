@@ -1,0 +1,13 @@
+# HAF platform engineering rules
+- MUST use Node.js 22+ and TypeScript for the platform and runner; no Python runtime.
+- MUST deliver a Docker Compose deployment and keep .env.example up to date. Never commit real secrets.
+- MUST keep the test runner separate, with no network or API keys and no Docker socket.
+- MUST preserve existing functionality, version data, and independent approved test plans.
+- MUST never mark blocked or unexecuted tests as passed. Test the exact exported HTML by SHA-256.
+- MUST keep generated HTML isolated from the studio origin. Use screenshots for preview unless a secure preview architecture is implemented.
+- Application-specific agent defaults live in config/AGENTS.md and config/policies.json.
+- Add regression tests for changes; document limitations and verify actual results.
+- MUST preserve compose.dokploy.yaml, .env.dokploy.example and the local compose.yaml. Dokploy deployments require TLS termination and HTTP-to-HTTPS redirect at Traefik, mandatory password authentication, no published host port, and no network on the runner. Domain routing belongs exclusively to Dokploy; never require HAF_PUBLIC_ORIGIN or HAF_ALLOWED_HOSTS in Dokploy ENV. Preserve the original Host header and strict same-origin checks on state changes in HAF_PROXY_MODE=traefik; never use untrusted forwarded headers to derive the expected origin. Do not expose a catch-all route. Never route a domain to the runner. Do not use Dokploy network injection that alters runner isolation.
+- MUST keep all persistent project state in named volumes, not in the cloned repository. Treat deployment secrets as environment variables only.
+- MUST enable Chromium's internal sandbox without an opt-out or unsandboxed fallback. No HAF_CHROMIUM_SANDBOX switch. Require Linux non-root, default-deny seccomp profile, no-new-privileges, cap_drop ALL, read-only root filesystem and no network on the runner. Keep resource limits and per-job temporary directories. Never use privileged or seccomp=unconfined to fix startup.
+- MUST verify Chromium's internal namespace and Seccomp-BPF status before accepting test jobs and on each Chromium test launch. Mark unverified jobs blocked, expose runner state in UI, require sandbox evidence for current technical gate and release. Preserve old reports as historical evidence only. Maintain real Docker smoke testing in CI; do not claim it passed unless executed.

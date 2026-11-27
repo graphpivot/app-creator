@@ -1,0 +1,48 @@
+name: HAF checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: npm test
+      - run: node --check static/app.js
+      - name: Validate Dokploy Compose
+        env:
+          HAF_AUTH_PASSWORD: 0123456789abcdef0123456789abcdef
+        run: docker compose -f compose.dokploy.yaml config --quiet
+      - name: Validate local Compose
+        run: docker compose -f compose.yaml config --quiet
+  browser-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Build and start isolated runner
+        run: docker compose up -d --build
+      - name: Confirm container isolation
+        run: |
+          runner=$(docker compose ps -q runner)
+          test "$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$runner")" = none
+          test "$(docker inspect --format '{{.Config.User}}' "$runner")" = 10001:10001
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$runner")" = true
+      - name: Actual sandbox and browser integration
+        run: node scripts/docker-smoke.mjs
+      - name: Collect logs
+        if: always()
+        run: docker compose ps -a && docker compose logs --no-color --tail=200
+      - name: Clean ephemeral CI volumes
+        if: always()
+        run: docker compose down -v

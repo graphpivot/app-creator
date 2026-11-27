@@ -1,0 +1,81 @@
+# Dokploy: Docker Compose (not Stack). Domain on app:8765 only.
+# Disable Dokploy Isolated Deployments (network_mode: none on runner).
+services:
+  app:
+    build:
+      context: .
+      target: app
+    expose:
+      - "8765"
+    environment:
+      HAF_HOST: 0.0.0.0
+      HAF_PORT: "8765"
+      HAF_DATA: /data
+      HAF_ISOLATED_RUNNER: "true"
+      HAF_QUEUE_IN: /queue/in
+      HAF_QUEUE_OUT: /queue/out
+      HAF_AI_URL: ${HAF_AI_URL:-}
+      HAF_AI_MODEL: ${HAF_AI_MODEL:-}
+      HAF_AI_KEY: ${HAF_AI_KEY:-}
+      HAF_ALLOW_HTTP_AI: ${HAF_ALLOW_HTTP_AI:-false}
+      HAF_PROXY_MODE: traefik
+      HAF_REQUIRE_AUTH: "true"
+      HAF_AUTH_USER: ${HAF_AUTH_USER:-admin}
+      HAF_AUTH_PASSWORD: ${HAF_AUTH_PASSWORD:?Set a random password of at least 24 characters}
+      HAF_TEST_TIMEOUT_MS: ${HAF_TEST_TIMEOUT_MS:-300000}
+    volumes:
+      - haf_data:/data
+      - queue_in:/queue/in
+      - queue_out:/queue/out
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    depends_on:
+      runner:
+        condition: service_started
+    healthcheck:
+      test: [CMD, node, -e, "require('http').get('http://127.0.0.1:8765/api/health',{headers:{host:'localhost'}},r=>{r.resume();if(r.statusCode!==200)process.exit(1)}).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    mem_limit: 768m
+    pids_limit: 128
+  runner:
+    build:
+      context: .
+      target: runner
+    network_mode: none
+    user: "10001:10001"
+    environment:
+      HAF_QUEUE_IN: /queue/in
+      HAF_QUEUE_OUT: /queue/out
+    volumes:
+      - queue_in:/queue/in:ro
+      - queue_out:/queue/out
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=768m,mode=1777
+      - /home/haf:rw,nosuid,nodev,size=64m,uid=10001,gid=10001,mode=0700
+    shm_size: 512m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./security/seccomp-chromium.json
+    init: true
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 256
+    healthcheck:
+      test: [CMD, node, -e, "try{const h=JSON.parse(require('fs').readFileSync('/queue/out/heartbeat.json','utf8'));if(h.state!=='ready'||h.sandbox_verified!==true||Date.now()-h.at>15000||h.at>Date.now()+1000)process.exit(1)}catch{process.exit(1)}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  haf_data:
+  queue_in:
+  queue_out:

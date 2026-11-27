@@ -1,0 +1,155 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "description": "CSV importieren und Gesamtsumme korrekt berechnen"
+    },
+    {
+      "id": "REQ-2",
+      "description": "Region filtern und Tabelle aktualisieren"
+    },
+    {
+      "id": "REQ-3",
+      "description": "Gefilterte CSV vollständig exportieren"
+    },
+    {
+      "id": "REQ-4",
+      "description": "Ungültige Eingaben sichtbar melden"
+    },
+    {
+      "id": "REQ-5",
+      "description": "Leere Ansicht korrekt anzeigen"
+    }
+  ],
+  "tests": [
+    {
+      "id": "T-1",
+      "requirement": "REQ-1",
+      "name": "Gesamtsumme",
+      "baseline": true,
+      "steps": [
+        {
+          "action": "upload",
+          "selector": "#file",
+          "filename": "reference.csv",
+          "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "10000"
+        }
+      ]
+    },
+    {
+      "id": "T-2",
+      "requirement": "REQ-2",
+      "name": "Nordfilter",
+      "baseline": true,
+      "steps": [
+        {
+          "action": "upload",
+          "selector": "#file",
+          "filename": "reference.csv",
+          "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "10000"
+        },
+        {
+          "action": "select",
+          "selector": "#region",
+          "value": "Nord"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "4000"
+        },
+        {
+          "action": "count",
+          "selector": "#rows tr",
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "T-3",
+      "requirement": "REQ-3",
+      "name": "Exportinhalt",
+      "baseline": true,
+      "steps": [
+        {
+          "action": "upload",
+          "selector": "#file",
+          "filename": "reference.csv",
+          "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "10000"
+        },
+        {
+          "action": "select",
+          "selector": "#region",
+          "value": "Nord"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "4000"
+        },
+        {
+          "action": "download_text",
+          "selector": "#export",
+          "expected": "region,amount\nNord,1000\nNord,3000\n"
+        }
+      ]
+    },
+    {
+      "id": "T-4",
+      "requirement": "REQ-4",
+      "name": "Ungültiger Import",
+      "baseline": true,
+      "steps": [
+        {
+          "action": "upload",
+          "selector": "#file",
+          "filename": "bad.csv",
+          "content": "wrong,header\n1,2"
+        },
+        {
+          "action": "text",
+          "selector": "#error",
+          "expected": "Ungültiger CSV-Header"
+        },
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "0"
+        }
+      ]
+    },
+    {
+      "id": "T-5",
+      "requirement": "REQ-5",
+      "name": "Leere Anwendung",
+      "baseline": true,
+      "steps": [
+        {
+          "action": "text",
+          "selector": "#total",
+          "expected": "0"
+        },
+        {
+          "action": "count",
+          "selector": "#rows tr",
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

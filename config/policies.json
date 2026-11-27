@@ -1,0 +1,9 @@
+{
+  "single_html": true,
+  "offline": true,
+  "max_repair_iterations": 5,
+  "required_browsers": ["chromium", "firefox", "webkit"],
+  "allowed_libraries": [],
+  "manual_review_required": true,
+  "design": {"theme":"light", "style":"professional business", "locale":"de-DE", "font":"system-ui"}
+}

@@ -1,0 +1,158 @@
+{
+  "html": "<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\"><title>Umsatzanalyse</title><style>body{font:16px system-ui;background:#f5f7fa;color:#1b304b;margin:40px}main{max-width:850px;background:white;padding:28px;border-radius:12px}input,select,button{font:inherit;margin:8px;padding:8px}#total{font-size:40px;font-weight:bold}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid #ddd}#error{color:#a02626}</style></head><body><main><h1>Umsatzanalyse</h1><label>CSV-Datei <input type=\"file\" id=\"file\" accept=\".csv\"></label><label>Region <select id=\"region\"><option>Alle</option><option>Nord</option><option>Süd</option></select></label><p id=\"error\" role=\"alert\"></p><p>Umsatz in EUR</p><div id=\"total\">0</div><table><thead><tr><th>Region</th><th>Umsatz</th></tr></thead><tbody id=\"rows\"></tbody></table><button id=\"export\">CSV exportieren</button></main><script>\n'use strict';let rows=[];const $=id=>document.getElementById(id);function selected(){return rows.filter(r=>$('region').value==='Alle'||r.region===$('region').value)}function render(){const list=selected();$('total').textContent=String(list.reduce((s,r)=>s+r.amount,0));$('rows').replaceChildren();for(const r of list){const tr=document.createElement('tr');for(const x of [r.region,r.amount]){const td=document.createElement('td');td.textContent=x;tr.append(td)}$('rows').append(tr)}}$('file').addEventListener('change',async()=>{try{const text=await $('file').files[0].text();const [header,...lines]=text.trim().split(/\\r?\\n/);if(header!=='region,amount')throw Error('Ungültiger CSV-Header');const next=lines.map(line=>{const [region,amount,...extra]=line.split(',');if(extra.length||!['Nord','Süd'].includes(region)||!/^\\d+$/.test(amount)||!Number.isSafeInteger(Number(amount)))throw Error('Ungültiger Datensatz');return {region,amount:Number(amount)}});rows=next;$('error').textContent='';render()}catch(e){rows=[];$('error').textContent=e.message;render()}});$('region').addEventListener('change',render);$('export').addEventListener('click',()=>{const csv='region,amount\\n'+selected().map(r=>r.region+','+r.amount).join('\\n')+'\\n';const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});</script></body></html>",
+  "plan": {
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "description": "CSV importieren und Gesamtsumme korrekt berechnen"
+      },
+      {
+        "id": "REQ-2",
+        "description": "Region filtern und Tabelle aktualisieren"
+      },
+      {
+        "id": "REQ-3",
+        "description": "Gefilterte CSV vollständig exportieren"
+      },
+      {
+        "id": "REQ-4",
+        "description": "Ungültige Eingaben sichtbar melden"
+      },
+      {
+        "id": "REQ-5",
+        "description": "Leere Ansicht korrekt anzeigen"
+      }
+    ],
+    "tests": [
+      {
+        "id": "T-1",
+        "requirement": "REQ-1",
+        "name": "Gesamtsumme",
+        "baseline": true,
+        "steps": [
+          {
+            "action": "upload",
+            "selector": "#file",
+            "filename": "reference.csv",
+            "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "10000"
+          }
+        ]
+      },
+      {
+        "id": "T-2",
+        "requirement": "REQ-2",
+        "name": "Nordfilter",
+        "baseline": true,
+        "steps": [
+          {
+            "action": "upload",
+            "selector": "#file",
+            "filename": "reference.csv",
+            "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "10000"
+          },
+          {
+            "action": "select",
+            "selector": "#region",
+            "value": "Nord"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "4000"
+          },
+          {
+            "action": "count",
+            "selector": "#rows tr",
+            "expected": 2
+          }
+        ]
+      },
+      {
+        "id": "T-3",
+        "requirement": "REQ-3",
+        "name": "Exportinhalt",
+        "baseline": true,
+        "steps": [
+          {
+            "action": "upload",
+            "selector": "#file",
+            "filename": "reference.csv",
+            "content": "region,amount\nNord,1000\nSüd,2000\nNord,3000\nSüd,4000\n"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "10000"
+          },
+          {
+            "action": "select",
+            "selector": "#region",
+            "value": "Nord"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "4000"
+          },
+          {
+            "action": "download_text",
+            "selector": "#export",
+            "expected": "region,amount\nNord,1000\nNord,3000\n"
+          }
+        ]
+      },
+      {
+        "id": "T-4",
+        "requirement": "REQ-4",
+        "name": "Ungültiger Import",
+        "baseline": true,
+        "steps": [
+          {
+            "action": "upload",
+            "selector": "#file",
+            "filename": "bad.csv",
+            "content": "wrong,header\n1,2"
+          },
+          {
+            "action": "text",
+            "selector": "#error",
+            "expected": "Ungültiger CSV-Header"
+          },
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "0"
+          }
+        ]
+      },
+      {
+        "id": "T-5",
+        "requirement": "REQ-5",
+        "name": "Leere Anwendung",
+        "baseline": true,
+        "steps": [
+          {
+            "action": "text",
+            "selector": "#total",
+            "expected": "0"
+          },
+          {
+            "action": "count",
+            "selector": "#rows tr",
+            "expected": 0
+          }
+        ]
+      }
+    ]
+  }
+}

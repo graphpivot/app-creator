@@ -1,0 +1,87 @@
+
+> html-application-factory@0.5.0 test
+> node --experimental-strip-types --test tests/*.test.ts
+
+TAP version 13
+# (node:4906) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Dokploy: no domain ENV needed, mandatory strong credentials
+ok 1 - Dokploy: no domain ENV needed, mandatory strong credentials
+  ---
+  duration_ms: 0.998479
+  type: 'test'
+  ...
+# Subtest: Host parsing: dynamic domains, ports, duplicate and malformed headers, no forwarded-header trust
+ok 2 - Host parsing: dynamic domains, ports, duplicate and malformed headers, no forwarded-header trust
+  ---
+  duration_ms: 0.759275
+  type: 'test'
+  ...
+# Subtest: Origin protection: no missing, null, foreign or duplicate origin in proxy mode
+ok 3 - Origin protection: no missing, null, foreign or duplicate origin in proxy mode
+  ---
+  duration_ms: 0.2434
+  type: 'test'
+  ...
+# Subtest: Dokploy HTTP integration: auth, two domains without restart, CSRF and health
+ok 4 - Dokploy HTTP integration: auth, two domains without restart, CSRF and health
+  ---
+  duration_ms: 297.714801
+  type: 'test'
+  ...
+# (node:4907) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Chromium internal status requires namespace and seccomp, not launch success alone
+ok 5 - Chromium internal status requires namespace and seccomp, not launch success alone
+  ---
+  duration_ms: 1.495305
+  type: 'test'
+  ...
+# Subtest: Runner state fails closed for stale, missing, legacy and unverified heartbeats
+ok 6 - Runner state fails closed for stale, missing, legacy and unverified heartbeats
+  ---
+  duration_ms: 10.343259
+  type: 'test'
+  ...
+# Subtest: Both deployment variants require non-root sandbox, default-deny seccomp and no network
+ok 7 - Both deployment variants require non-root sandbox, default-deny seccomp and no network
+  ---
+  duration_ms: 0.818872
+  type: 'test'
+  ...
+# Subtest: Real worker refuses jobs when browser executable is unavailable
+ok 8 - Real worker refuses jobs when browser executable is unavailable
+  ---
+  duration_ms: 677.425922
+  type: 'test'
+  ...
+# (node:4913) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Testplan-Validierung, Sollwerte und kanonische Hashes
+ok 9 - Testplan-Validierung, Sollwerte und kanonische Hashes
+  ---
+  duration_ms: 1.523897
+  type: 'test'
+  ...
+# Subtest: Node API: Import, Regeln, Freigabe, Versionen, Queue und KI-Korrektur (simulierte externe Dienste)
+ok 10 - Node API: Import, Regeln, Freigabe, Versionen, Queue und KI-Korrektur (simulierte externe Dienste)
+  ---
+  duration_ms: 3784.473989
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3932.471039
+
+Targeted TypeScript check: passed (server, access, worker, sandbox status, shared and tests; local Node types).
+Browser-related TypeScript modules: syntax checked only, Playwright dependency/types not installed locally.
+Frontend and Docker-smoke JavaScript syntax: passed.
+Compose YAML, GitHub CI YAML, custom seccomp JSON and retained named volumes: static checks passed.
+Real worker negative test: passed with browser unavailable. No HTML job was executed and no sandbox proof claimed.
+Not executed: Docker Compose config/build/start, actual sandbox-enabled Chromium launch, real demo browser matrix, Dokploy/Traefik integration, GitHub Actions execution and personal AI API. Docker absent; registry and upstream raw downloads unavailable. Seccomp allowlist is a custom candidate profile, not a verified upstream copy. No npm lockfile generated. Playwright 1.55.0 retained from v0.4; current security patch level not validated. CI contains a Docker/browser integration job for execution on GitHub.
